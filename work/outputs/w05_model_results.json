@@ -1,0 +1,43 @@
+{
+  "split": "client_holdout_80_20",
+  "temporal": "features_dec_feb_label_mar",
+  "n_train": 653,
+  "n_test": 164,
+  "results": [
+    {
+      "method": "Baseline (rule)",
+      "Precision@20": 0.85,
+      "Precision@50": 0.54,
+      "ROC_AUC": 0.8344615384615385,
+      "Avg_Precision": 0.7123970410336231
+    },
+    {
+      "method": "Logistic Regression",
+      "Precision@20": 0.7,
+      "Precision@50": 0.52,
+      "ROC_AUC": 0.8223589743589743,
+      "Avg_Precision": 0.6426094209467715
+    },
+    {
+      "method": "Decision Tree (d=4)",
+      "Precision@20": 0.8,
+      "Precision@50": 0.5,
+      "ROC_AUC": 0.8142564102564103,
+      "Avg_Precision": 0.6224910001765511
+    },
+    {
+      "method": "Random Forest",
+      "Precision@20": 0.9,
+      "Precision@50": 0.54,
+      "ROC_AUC": 0.8395897435897436,
+      "Avg_Precision": 0.7049201817562382
+    },
+    {
+      "method": "Gradient Boosting",
+      "Precision@20": 0.8,
+      "Precision@50": 0.48,
+      "ROC_AUC": 0.7883076923076924,
+      "Avg_Precision": 0.6580869759022527
+    }
+  ]
+}
