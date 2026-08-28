@@ -1,0 +1,86 @@
+{
+  "n_pages": 817,
+  "n_clients": 5,
+  "base_rate": 0.23745410036719705,
+  "random_split_results": [
+    {
+      "method": "Logistic Regression",
+      "Precision@20": 0.85,
+      "Precision@50": 0.6,
+      "ROC_AUC": 0.8789743589743589,
+      "Avg_Precision": 0.7889079108687598,
+      "base_rate": 0.23780487804878048
+    },
+    {
+      "method": "Decision Tree (d=4)",
+      "Precision@20": 0.85,
+      "Precision@50": 0.58,
+      "ROC_AUC": 0.8156923076923076,
+      "Avg_Precision": 0.7002373396401117,
+      "base_rate": 0.23780487804878048
+    },
+    {
+      "method": "Random Forest",
+      "Precision@20": 0.95,
+      "Precision@50": 0.6,
+      "ROC_AUC": 0.8964102564102564,
+      "Avg_Precision": 0.7959663073902851,
+      "base_rate": 0.23780487804878048
+    },
+    {
+      "method": "Gradient Boosting",
+      "Precision@20": 0.9,
+      "Precision@50": 0.6,
+      "ROC_AUC": 0.8877948717948718,
+      "Avg_Precision": 0.7734099941568942,
+      "base_rate": 0.23780487804878048
+    }
+  ],
+  "grouped_split_results": [
+    {
+      "method": "Baseline (rule)",
+      "Precision@20": 0.85,
+      "Precision@50": 0.92,
+      "ROC_AUC": 0.8134153000943225,
+      "Avg_Precision": 0.6771897063896168,
+      "base_rate": 0.23745410036719705
+    },
+    {
+      "method": "Logistic Regression",
+      "Precision@20": 0.95,
+      "Precision@50": 0.9,
+      "ROC_AUC": 0.7886763416127485,
+      "Avg_Precision": 0.6388307746054559,
+      "base_rate": 0.23745410036719705
+    },
+    {
+      "method": "Decision Tree (d=4)",
+      "Precision@20": 0.8,
+      "Precision@50": 0.74,
+      "ROC_AUC": 0.6321879498932667,
+      "Avg_Precision": 0.4662015345823038,
+      "base_rate": 0.23745410036719705
+    },
+    {
+      "method": "Random Forest",
+      "Precision@20": 0.85,
+      "Precision@50": 0.74,
+      "ROC_AUC": 0.7731338220449768,
+      "Avg_Precision": 0.5913978716151707,
+      "base_rate": 0.23745410036719705
+    },
+    {
+      "method": "Gradient Boosting",
+      "Precision@20": 0.85,
+      "Precision@50": 0.82,
+      "ROC_AUC": 0.7491519253363339,
+      "Avg_Precision": 0.5811894989839588,
+      "base_rate": 0.23745410036719705
+    }
+  ],
+  "clients_overlapping_train_test_in_random_split": [
+    "client_23a62021009f63c4",
+    "client_9958f0a7ae1df715",
+    "client_e547b89c05043229"
+  ]
+}
