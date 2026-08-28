@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Which Content Page Should You Fix First? A Decline-Risk Ranking Study on Real Search Data</title>
-<meta name="description" content="An honestly-validated ranking model for prioritizing content refresh decisions, built on the FlyRank ML Internship warehouse.">
+<meta name="description" content="A ranking model for prioritizing FlyRank content-refresh decisions, benchmarked against FlyRank's own hand-written rule logic, built on the FlyRank ML Internship warehouse.">
 <style>
   :root {
     --ink: #1c1f26;
@@ -168,7 +168,7 @@
     <div class="byline">Research capstone &middot; built on the FlyRank ML Internship warehouse &middot; August 2026</div>
 
     <div class="abstract">
-      <strong>Abstract.</strong> When a content team cannot review every page every week, which pages deserve attention first? Using five clients and 817 content pages from a real search-performance warehouse, this study builds a 5-feature model to rank pages by risk of a meaningful traffic decline in the next 30 days, using only signals observable in the prior 90 days. A transparent rule baseline and four machine-learning models were compared on identical data. Under a page-level random split the models looked competitive with the baseline; under an honest client-holdout split &mdash; the split that actually matches how this would be deployed on a new client &mdash; the simple rule baseline outperformed every trained model, reaching Precision@50 of 0.92 against a 23.7% base rate. This report is decision-support for prioritizing a review queue, not a causal claim about what fixes decline, and it names its own limits before a reader has to find them.
+      <strong>Abstract.</strong> FlyRank operates content as infrastructure: it researches, writes, and publishes content for clients, then watches search performance and decides what to fix next &mdash; today, largely through hand-written flags and thresholds. The case study behind this report is that hand-off point: <em>out of thousands of pages, which one should a human review first, before a fixed rule can no longer keep up with how many signals matter at once?</em> Using five clients and 817 content pages from a real search-performance warehouse, this study builds a 5-feature model to rank pages by risk of a meaningful traffic decline in the next 30 days, using only signals observable in the prior 90 days. A transparent rule baseline (the kind of hand-written logic FlyRank's product already runs) and four machine-learning models were compared on identical data. Under a page-level random split the models looked competitive with the baseline; under an honest client-holdout split &mdash; the split that actually matches how this would be deployed on a new client &mdash; the simple rule baseline outperformed every trained model, reaching Precision@50 of 0.92 against a 23.7% base rate. This report is decision-support for prioritizing a review queue, not a causal claim about what fixes decline, and it names its own limits before a reader has to find them.
     </div>
 
     <nav class="toc">
@@ -189,8 +189,9 @@
 
   <section id="intro">
     <h2><span class="num">01</span> Introduction</h2>
-    <p class="lede">A page that ranked well in Google for a year can start losing impressions quietly, weeks before anyone on the content team notices in a monthly report. By the time the drop is visible in a dashboard, recovering the lost ground usually costs more than catching it early would have.</p>
-    <p>The decision this report supports is narrow and practical: <strong>out of far more pages than a team can review by hand each week, which ones should be looked at first?</strong> That is a ranking problem, not a forecasting problem &mdash; the output is a prioritized queue with reasons attached, reviewed by a human, not an automated action.</p>
+    <p class="lede">FlyRank publishes content directly into client websites, then watches search data to decide what needs attention &mdash; that full research-write-publish-optimize loop is the product. The optimization step already runs today through hand-written rules: a health score, quick-win tags, "needs attention" flags. These rules work, and they run in production, but they run out where signals get numerous and tangled &mdash; a threshold can check two or three things at once; it cannot weigh dozens of interacting signals the way a page's real trajectory does. That gap between rule and reality is the case study this report investigates.</p>
+    <p>A page that ranked well in Google for a year can start losing impressions quietly, weeks before anyone on the content team notices in a monthly report. By the time the drop is visible in a dashboard, recovering the lost ground usually costs more than catching it early would have.</p>
+    <p>The decision this report supports is narrow and practical: <strong>out of far more pages than a team can review by hand each week, which ones should be looked at first?</strong> That is a ranking problem, not a forecasting problem &mdash; the output is a prioritized queue with reasons attached, reviewed by a human, not an automated action. In FlyRank's own terms, the question this report asks is whether a learned model can beat the existing hand-written rule at that ranking job &mdash; and, just as importantly, under what validation conditions that comparison is actually trustworthy.</p>
     <p>The two ways to get this wrong are not symmetric. Flagging a healthy page (a false positive) costs one reviewer's time. Missing a real decline (a false negative) lets a problem compound for weeks until it shows up somewhere more expensive to fix. That asymmetry is why this report optimizes for <span class="mono">Precision@K</span> &mdash; how trustworthy the top of the queue is &mdash; rather than for overall accuracy.</p>
   </section>
 
@@ -265,8 +266,8 @@
       <tr class="highlight"><td>Baseline (rule)</td><td>0.85</td><td><strong>0.92</strong></td><td>0.81</td><td>0.68</td></tr>
       <tr><td>Logistic Regression</td><td>0.95</td><td>0.90</td><td>0.79</td><td>0.64</td></tr>
       <tr><td>Gradient Boosting</td><td>0.85</td><td>0.82</td><td>0.75</td><td>0.58</td></tr>
-      <tr><td>Random Forest</td><td>0.85</td><td>0.74</td><td>0.79</td><td>0.61</td></tr>
-      <tr><td>Decision Tree (d=4)</td><td>0.80</td><td>0.74</td><td>0.63</td><td>0.47</td></tr>
+      <tr><td>Random Forest</td><td>0.85</td><td>0.70</td><td>0.78</td><td>0.59</td></tr>
+      <tr><td>Decision Tree (d=4)</td><td>0.85</td><td>0.70</td><td>0.63</td><td>0.47</td></tr>
       <tr><td style="color:var(--muted)">Base rate</td><td colspan="4" style="color:var(--muted)">23.7% of pages actually declined</td></tr>
     </table>
     </div>
@@ -281,7 +282,7 @@
       On this 817-page, 5-client sample, the rule baseline reached the highest Precision@50 (0.92) of any method under the honest client-holdout split &mdash; ahead of every trained ML model tested.
     </div>
 
-    <p>The before/after comparison matters as much as the winner. Under the page-level random split, Logistic Regression looked like it was pulling ahead of the baseline (0.62 vs. 0.52 Precision@50). Under the grouped split, that ordering does not hold: the baseline leads, and the models' relative standing shifts. Part of the models' apparent edge in the random split came from the split itself, not from a real, transferable pattern &mdash; exactly the failure mode a client-grouped validation is designed to catch.</p>
+    <p>The before/after comparison matters as much as the winner. Under the page-level random split, Logistic Regression looked like it was pulling ahead of the baseline (0.60 vs. 0.56 Precision@50). Under the grouped split, that ordering does not hold: the baseline leads, and the models' relative standing shifts. Part of the models' apparent edge in the random split came from the split itself, not from a real, transferable pattern &mdash; exactly the failure mode a client-grouped validation is designed to catch.</p>
   </section>
 
   <section id="limitations">

@@ -12,42 +12,42 @@
   "random_split_results": [
     {
       "method": "Baseline (rule)",
-      "Precision@20": 0.7,
-      "Precision@50": 0.52,
-      "ROC_AUC": 0.8242051282051281,
-      "Avg_Precision": 0.6248364625415366,
+      "Precision@20": 0.85,
+      "Precision@50": 0.56,
+      "ROC_AUC": 0.8231794871794872,
+      "Avg_Precision": 0.6525643039568535,
       "base_rate": 0.23780487804878048
     },
     {
       "method": "Logistic Regression",
-      "Precision@20": 0.75,
-      "Precision@50": 0.62,
-      "ROC_AUC": 0.8514871794871796,
-      "Avg_Precision": 0.7282791416100123,
+      "Precision@20": 0.85,
+      "Precision@50": 0.6,
+      "ROC_AUC": 0.850051282051282,
+      "Avg_Precision": 0.6858216550058399,
       "base_rate": 0.23780487804878048
     },
     {
       "method": "Decision Tree (d=4)",
       "Precision@20": 0.75,
-      "Precision@50": 0.54,
-      "ROC_AUC": 0.818974358974359,
-      "Avg_Precision": 0.6069836197557941,
+      "Precision@50": 0.52,
+      "ROC_AUC": 0.7850256410256411,
+      "Avg_Precision": 0.5676283122838005,
       "base_rate": 0.23780487804878048
     },
     {
       "method": "Random Forest",
-      "Precision@20": 0.8,
-      "Precision@50": 0.54,
-      "ROC_AUC": 0.850871794871795,
-      "Avg_Precision": 0.7029679155383645,
+      "Precision@20": 0.85,
+      "Precision@50": 0.58,
+      "ROC_AUC": 0.851897435897436,
+      "Avg_Precision": 0.6752665440908864,
       "base_rate": 0.23780487804878048
     },
     {
       "method": "Gradient Boosting",
-      "Precision@20": 0.7,
-      "Precision@50": 0.46,
-      "ROC_AUC": 0.7891282051282053,
-      "Avg_Precision": 0.6121192760998854,
+      "Precision@20": 0.8,
+      "Precision@50": 0.48,
+      "ROC_AUC": 0.8266666666666667,
+      "Avg_Precision": 0.6366462466730203,
       "base_rate": 0.23780487804878048
     }
   ],
@@ -70,8 +70,8 @@
     },
     {
       "method": "Decision Tree (d=4)",
-      "Precision@20": 0.8,
-      "Precision@50": 0.74,
+      "Precision@20": 0.85,
+      "Precision@50": 0.7,
       "ROC_AUC": 0.6321879498932667,
       "Avg_Precision": 0.4662015345823038,
       "base_rate": 0.23745410036719705
@@ -79,17 +79,17 @@
     {
       "method": "Random Forest",
       "Precision@20": 0.85,
-      "Precision@50": 0.74,
-      "ROC_AUC": 0.7909227052340686,
-      "Avg_Precision": 0.6051670458797562,
+      "Precision@50": 0.7,
+      "ROC_AUC": 0.7835713458324369,
+      "Avg_Precision": 0.5895028063104866,
       "base_rate": 0.23745410036719705
     },
     {
       "method": "Gradient Boosting",
       "Precision@20": 0.85,
       "Precision@50": 0.82,
-      "ROC_AUC": 0.7505253925965151,
-      "Avg_Precision": 0.582120454346107,
+      "ROC_AUC": 0.7520022835961675,
+      "Avg_Precision": 0.5823150661628329,
       "base_rate": 0.23745410036719705
     }
   ],
