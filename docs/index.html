@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Content Page Should You Fix First? A Decline-Risk Ranking Study on Real Search Data</title>
+<meta name="description" content="An honestly-validated ranking model for prioritizing content refresh decisions, built on the FlyRank ML Internship warehouse.">
+<style>
+  :root {
+    --ink: #1c1f26;
+    --muted: #5b6270;
+    --accent: #c0392b;
+    --accent-soft: #f6e8e6;
+    --line: #e4e2dd;
+    --bg: #fbfaf7;
+    --card: #ffffff;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 0 24px; }
+  header.hero {
+    border-bottom: 1px solid var(--line);
+    padding: 64px 0 40px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.15;
+    margin: 0 0 18px;
+    font-weight: 600;
+  }
+  .byline {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .abstract {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 22px 24px;
+    font-size: 15.5px;
+  }
+  .abstract strong { color: var(--accent); }
+  nav.toc {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 18px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--line); }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  main { padding: 8px 0 80px; }
+  section { padding: 48px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  h2 {
+    font-family: var(--serif);
+    font-size: 26px;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h2 .num { font-family: var(--mono); font-size: 14px; color: var(--accent); font-weight: 400; }
+  h3 { font-size: 17px; margin: 28px 0 10px; }
+  p { margin: 0 0 16px; }
+  .lede { font-size: 15.5px; }
+  ul, ol { padding-left: 22px; margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  code, .mono { font-family: var(--mono); font-size: 0.92em; background: #f0eee8; padding: 1px 5px; border-radius: 3px; }
+  pre {
+    background: #22252b; color: #e8e6e1; padding: 16px 18px; border-radius: 8px;
+    overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+
+  .figure { margin: 28px 0; text-align: center; }
+  .figure img { max-width: 100%; border-radius: 6px; border: 1px solid var(--line); }
+  .caption {
+    font-size: 13.5px; color: var(--muted); margin-top: 10px; text-align: left;
+    padding: 0 4px;
+  }
+  .caption strong { color: var(--ink); }
+
+  table {
+    width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0;
+  }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr.highlight td { background: var(--accent-soft); font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+
+  .callout {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 18px 20px; margin: 20px 0; font-size: 14.5px;
+  }
+  .callout.warn { border-color: #e0b8a8; background: #fdf3ef; }
+  .callout.good { border-color: #b8d0b8; background: #f0f7f0; }
+  .callout-label {
+    font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; display: block;
+  }
+
+  .findings-grid { display: grid; gap: 14px; margin: 20px 0; }
+  .finding-card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; background: var(--card);
+  }
+  .finding-card h4 { margin: 0 0 6px; font-size: 15px; }
+  .finding-card .q { color: var(--accent); font-weight: 600; font-size: 13px; margin-top: 8px; }
+
+  .no-go { list-style: none; padding-left: 0; }
+  .no-go li { padding-left: 26px; position: relative; }
+  .no-go li::before { content: "\2715"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+  .yes-go { list-style: none; padding-left: 0; }
+  .yes-go li { padding-left: 26px; position: relative; }
+  .yes-go li::before { content: "\2713"; position: absolute; left: 0; color: #3d7a3d; font-weight: 700; }
+
+  footer {
+    background: var(--card); border-top: 1px solid var(--line);
+    padding: 40px 0 60px;
+  }
+  footer .wrap { font-size: 14px; color: var(--muted); }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .credit-box {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 18px 20px; margin-top: 8px;
+  }
+  .back-top { text-align: center; padding: 20px 0 0; }
+  .back-top a { font-size: 13px; color: var(--muted); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    header.hero { padding: 40px 0 28px; }
+    section { padding: 34px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">FlyRank ML Internship &middot; Capstone Research Report</div>
+    <h1>Which Content Page Should You Fix First?<br>A Decline-Risk Ranking Study on Real Search Data</h1>
+    <div class="byline">Research capstone &middot; built on the FlyRank ML Internship warehouse &middot; August 2026</div>
+
+    <div class="abstract">
+      <strong>Abstract.</strong> When a content team cannot review every page every week, which pages deserve attention first? Using five clients and 817 content pages from a real search-performance warehouse, this study builds a 5-feature model to rank pages by risk of a meaningful traffic decline in the next 30 days, using only signals observable in the prior 90 days. A transparent rule baseline and four machine-learning models were compared on identical data. Under a page-level random split the models looked competitive with the baseline; under an honest client-holdout split &mdash; the split that actually matches how this would be deployed on a new client &mdash; the simple rule baseline outperformed every trained model, reaching Precision@50 of 0.92 against a 23.7% base rate. This report is decision-support for prioritizing a review queue, not a causal claim about what fixes decline, and it names its own limits before a reader has to find them.
+    </div>
+
+    <nav class="toc">
+      <a href="#intro">Introduction</a>
+      <a href="#data">Data</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#results">Results</a>
+      <a href="#limitations">Limitations</a>
+      <a href="#recommendations">Recommendations</a>
+      <a href="#reproducibility">Reproducibility</a>
+      <a href="#acknowledgments">Data credit</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section id="intro">
+    <h2><span class="num">01</span> Introduction</h2>
+    <p class="lede">A page that ranked well in Google for a year can start losing impressions quietly, weeks before anyone on the content team notices in a monthly report. By the time the drop is visible in a dashboard, recovering the lost ground usually costs more than catching it early would have.</p>
+    <p>The decision this report supports is narrow and practical: <strong>out of far more pages than a team can review by hand each week, which ones should be looked at first?</strong> That is a ranking problem, not a forecasting problem &mdash; the output is a prioritized queue with reasons attached, reviewed by a human, not an automated action.</p>
+    <p>The two ways to get this wrong are not symmetric. Flagging a healthy page (a false positive) costs one reviewer's time. Missing a real decline (a false negative) lets a problem compound for weeks until it shows up somewhere more expensive to fix. That asymmetry is why this report optimizes for <span class="mono">Precision@K</span> &mdash; how trustworthy the top of the queue is &mdash; rather than for overall accuracy.</p>
+  </section>
+
+  <section id="data">
+    <h2><span class="num">02</span> Data</h2>
+    <p>This study uses the FlyRank ML Internship warehouse release, specifically <code>fact_content_daily_performance</code> (grain: report date &times; client &times; content), read as monthly Parquet partitions covering December 2025 through March 2026. All client and content identifiers are pseudonymized hashes, used only to group and join rows &mdash; never as model inputs.</p>
+    <h3>Windows</h3>
+    <ul>
+      <li><strong>Feature window:</strong> December 2025 &ndash; February 2026 (90 days) &mdash; everything the model is allowed to see.</li>
+      <li><strong>Label window:</strong> March 2026 (30 days) &mdash; what actually happened afterward. Disjoint from the feature window by construction.</li>
+    </ul>
+    <h3>Exclusions, and why</h3>
+    <ul>
+      <li>Rows where <code>ga4_data_available = FALSE</code> are dropped &mdash; before analytics tracking starts, GA4 columns are zero-filled, and a zero there means "no data yet," not "no engagement."</li>
+      <li>Pages with fewer than 60 days of coverage in the prior window are dropped &mdash; not enough history for a trustworthy 90-day aggregate.</li>
+      <li>Pages with fewer than 100 total impressions in the prior window are dropped &mdash; at very low traffic, small absolute swings produce misleadingly large percentage moves.</li>
+    </ul>
+    <p>After filtering: <strong>817 content pages across 5 clients</strong>, with one client contributing the majority of pages (528 of 817). That imbalance is disclosed up front because it shapes how every metric in this report should be read &mdash; see <a href="#limitations">Limitations</a>.</p>
+    <div class="callout">
+      <span class="callout-label">Public-safety note</span>
+      No client names, real URLs, or search query text appear anywhere in this report, the underlying notebooks, or the repository. Only pseudonymized hash identifiers are used, consistent with the dataset's public-safe release terms.
+    </div>
+  </section>
+
+  <section id="methodology">
+    <h2><span class="num">03</span> Methodology</h2>
+
+    <h3>Label definition</h3>
+    <p>A page is labeled <code>is_declining_30d = 1</code> if its March impressions fall below 80% of what its Dec&ndash;Feb daily average would project over 30 days:</p>
+    <pre><code>is_declining_30d = 1  if  impressions_march &lt; avg_daily_impressions_90d &times; 30 &times; 0.8
+                 = 0  otherwise</code></pre>
+    <p>The 20% tolerance is a policy choice meant to absorb ordinary noise, not a value discovered in the data &mdash; stated plainly so a reader can judge it, or change it.</p>
+
+    <h3>Features</h3>
+    <p>Five features, all computed only from the December&ndash;February window:</p>
+    <table>
+      <tr><th>Feature</th><th>What it captures</th></tr>
+      <tr><td class="mono">avg_daily_impressions_90d</td><td>Average daily search impressions</td></tr>
+      <tr><td class="mono">avg_daily_clicks_90d</td><td>Average daily clicks</td></tr>
+      <tr><td class="mono">avg_position_90d</td><td>Average Google Search Console position</td></tr>
+      <tr><td class="mono">impression_trend_slope</td><td>February average minus December average &mdash; is it already sliding?</td></tr>
+      <tr><td class="mono">days_with_zero_impressions</td><td>Count of days with zero visibility &mdash; existing gap days</td></tr>
+    </table>
+    <p>FlyRank product flags (health score, priority tags, quick-win labels) were deliberately excluded from the feature set. Those flags encode a decision someone already made about a page; using them as model inputs would make any result circular &mdash; the model would be re-learning an existing rule rather than finding anything new.</p>
+
+    <h3>Baseline</h3>
+    <p>A transparent hand rule sets the bar every model has to clear:</p>
+    <pre><code>decline_risk_score = 0.6 &times; normalize(&minus;impression_trend_slope)
+                    + 0.4 &times; normalize(days_with_zero_impressions)</code></pre>
+    <p>In words: a page is risky if its impressions are already sliding <em>and</em> it already shows visibility gaps. Four progressively more complex models &mdash; Logistic Regression, a depth-4 Decision Tree, Random Forest, and Gradient Boosting &mdash; were trained to try to beat this rule on the same data and the same metric.</p>
+
+    <h3>Validation design</h3>
+    <p>Two splits are reported side by side, deliberately. A first pass used a page-level random 80/20 split. With only 5 clients in the sample &mdash; and one client alone holding 528 of 817 pages &mdash; that split let pages from the <em>same</em> client land in both train and test for every client. A model can look skillful there simply by learning a client's baseline behavior, not a signal that transfers to a client it has never seen.</p>
+    <p>The second, honest pass uses a leave-one-client-out <code>GroupKFold</code>: every model is scored only on a client it never trained on. This grouped split is the one this report's headline numbers use, and the gap between the two splits is reported as a finding in its own right.</p>
+
+    <h3>Leakage checks</h3>
+    <ul>
+      <li><strong>Timeline:</strong> feature and label windows are disjoint by construction (Dec&ndash;Feb vs. March only) &mdash; no overlap to audit away.</li>
+      <li><strong>Label-derived features:</strong> a deliberate test re-added the label's own input column (<code>impressions_march</code>) to the feature set. ROC AUC jumped from roughly 0.79 (honest features) to roughly 0.92 (with the leak) &mdash; confirming the test harness reacts to leakage as expected, then that column was removed and never used in any reported result.</li>
+      <li><strong>Product flags:</strong> none of the 5 features match FlyRank's own scoring/flagging naming patterns.</li>
+      <li><strong>Base rate discipline:</strong> every reported Precision@K and accuracy figure in this report sits next to its base rate (23.7% declining) so a reader can judge skill above chance, not skill in isolation.</li>
+    </ul>
+  </section>
+
+  <section id="results">
+    <h2><span class="num">04</span> Results</h2>
+    <p class="lede">The headline comparison, on the honest grouped (leave-one-client-out) split, same metric, same data:</p>
+
+    <div class="table-scroll">
+    <table>
+      <tr><th>Method</th><th>Precision@20</th><th>Precision@50</th><th>ROC AUC</th><th>Avg. Precision</th></tr>
+      <tr class="highlight"><td>Baseline (rule)</td><td>0.85</td><td><strong>0.92</strong></td><td>0.81</td><td>0.68</td></tr>
+      <tr><td>Logistic Regression</td><td>0.95</td><td>0.90</td><td>0.79</td><td>0.64</td></tr>
+      <tr><td>Gradient Boosting</td><td>0.85</td><td>0.82</td><td>0.75</td><td>0.58</td></tr>
+      <tr><td>Random Forest</td><td>0.85</td><td>0.74</td><td>0.79</td><td>0.61</td></tr>
+      <tr><td>Decision Tree (d=4)</td><td>0.80</td><td>0.74</td><td>0.63</td><td>0.47</td></tr>
+      <tr><td style="color:var(--muted)">Base rate</td><td colspan="4" style="color:var(--muted)">23.7% of pages actually declined</td></tr>
+    </table>
+    </div>
+
+    <div class="figure">
+      <img src="img/capstone_model_vs_baseline.png" alt="Bar chart comparing Precision@50 under a random split versus a grouped client-holdout split for the baseline rule and four models, plus ROC AUC under the grouped split.">
+      <div class="caption"><strong>Figure 1.</strong> Left: Precision@50 for each method under the naive random split (gray) versus the honest grouped split (red), against the 23.7% base rate. Every method's apparent skill changes once the split is corrected for client grouping &mdash; and the baseline rule ends up strongest under the honest split, not the most complex model. Right: ROC AUC under the honest split alone.</div>
+    </div>
+
+    <div class="callout good">
+      <span class="callout-label">Observed</span>
+      On this 817-page, 5-client sample, the rule baseline reached the highest Precision@50 (0.92) of any method under the honest client-holdout split &mdash; ahead of every trained ML model tested.
+    </div>
+
+    <p>The before/after comparison matters as much as the winner. Under the page-level random split, Logistic Regression looked like it was pulling ahead of the baseline (0.62 vs. 0.52 Precision@50). Under the grouped split, that ordering does not hold: the baseline leads, and the models' relative standing shifts. Part of the models' apparent edge in the random split came from the split itself, not from a real, transferable pattern &mdash; exactly the failure mode a client-grouped validation is designed to catch.</p>
+  </section>
+
+  <section id="limitations">
+    <h2><span class="num">05</span> Limitations &amp; honest framing</h2>
+    <p class="lede">What this report cannot claim, stated before a reader has to go looking for it:</p>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <h4>Small, unbalanced sample</h4>
+        817 pages across 5 clients, one of which holds the majority of pages. Every number here is directional for this portfolio slice &mdash; not a general law about SEO or content decay.
+      </div>
+      <div class="finding-card">
+        <h4>One seasonal window</h4>
+        Features from Dec 2025&ndash;Feb 2026, label from March 2026 only. Untested across a full year, a different season, or multiple algorithm-update cycles.
+      </div>
+      <div class="finding-card">
+        <h4>Associative, not causal</h4>
+        This is cross-sectional, observational evidence. Pages with a negative trend and visibility gaps tended to decline more &mdash; that does <strong>not</strong> show that refreshing a page causes recovery. No refresh experiment was run against this data.
+      </div>
+      <div class="finding-card">
+        <h4>Blind to external shocks</h4>
+        Algorithm updates, competitor actions, and SERP layout changes have no feature representation here. Error analysis found these show up as unexplained false negatives &mdash; pages that decline with no warning in the available signals.
+      </div>
+      <div class="finding-card">
+        <h4>The queue is a starting point, not a verdict</h4>
+        At Precision@50 = 0.92, roughly 1 in 12 flagged pages in the top 50 will not actually be declining. Every flagged page still needs a human look before action.
+      </div>
+    </div>
+    <p>Put in one sentence: on 817 pages across 5 clients, one 90-day window, the baseline rule ranks Precision@50 = 0.92 against a 23.7% base rate under an honest client-holdout split &mdash; that is decision-support for this portfolio slice, not a validated causal lever, and not yet tested on a larger or more diverse client base.</p>
+  </section>
+
+  <section id="recommendations">
+    <h2><span class="num">06</span> Ranked recommendations</h2>
+    <p class="lede">The validated ranking becomes a content action playbook: every page gets a reason code and an action label, not just a number.</p>
+
+    <div class="figure">
+      <img src="img/capstone_action_distribution.png" alt="Horizontal bar chart showing the distribution of pages across five action buckets: proactive refresh priority, proactive refresh standard, watchlist, monitor only, and no action.">
+      <div class="caption"><strong>Figure 2.</strong> Action queue distribution across 817 pages. Most pages need no action or a light watchlist entry; only 3 pages meet the bar for immediate priority refresh, and 10 for standard-priority refresh &mdash; consistent with most content in a healthy portfolio being stable most of the time.</div>
+    </div>
+
+    <table>
+      <tr><th>Reason code</th><th>Action</th><th>Why</th></tr>
+      <tr><td class="mono">sliding_with_gaps_high_value</td><td>proactive_refresh_priority</td><td>High risk score AND meaningful existing traffic &mdash; refresh protects visibility worth protecting.</td></tr>
+      <tr><td class="mono">early_visibility_gaps</td><td>proactive_refresh_standard</td><td>Moderate risk with early gaps showing &mdash; worth queuing, not urgent.</td></tr>
+      <tr><td class="mono">mild_decline_trend</td><td>watchlist</td><td>Mild negative trend &mdash; re-check next cycle rather than act now.</td></tr>
+      <tr><td class="mono">sliding_but_low_traffic</td><td>monitor_only</td><td>Score alone would flag it, but low traffic makes the trend estimate too noisy to prioritize.</td></tr>
+      <tr><td class="mono">stable_or_growing</td><td>no_action</td><td>Low risk score &mdash; not worth prioritizing ahead of declining pages.</td></tr>
+    </table>
+
+    <h3>Human review checklist</h3>
+    <p>Before acting on any flagged page, a reviewer should check:</p>
+    <ol>
+      <li><strong>Seasonality</strong> &mdash; did this page normally dip in this calendar window in prior years?</li>
+      <li><strong>Consolidation</strong> &mdash; did traffic move to a sibling or related URL rather than disappear?</li>
+      <li><strong>Business context</strong> &mdash; is the page still strategically relevant, or was the product/campaign it supports retired?</li>
+      <li><strong>Recent changes</strong> &mdash; was the page just edited or relaunched? A flag right after a real change is often redundant.</li>
+      <li><strong>Client-scale check</strong> &mdash; confirm a flagged page isn't just reflecting one large client's unusual scale rather than a real decline.</li>
+    </ol>
+
+    <h3>What should never be automated</h3>
+    <ul class="no-go">
+      <li>Auto-publishing or auto-editing page content based on this score &mdash; the queue orders review priority, it has no opinion on what to change.</li>
+      <li>Using this score to evaluate the performance of the person or team who owns a page &mdash; decline can be seasonal, competitive, or algorithmic, not a quality judgment.</li>
+      <li>Treating rank position as a guarantee &mdash; roughly 1 in 12 top-50 flags will not actually be declining.</li>
+      <li>Extending this ranking to clients or verticals outside this 5-client sample without re-validating &mdash; the rule's weights were not tuned or tested elsewhere.</li>
+      <li>Feeding the ranked queue directly into an automated bulk-refresh pipeline &mdash; refresh work should always pass through human review first.</li>
+    </ul>
+
+    <h3>Monitoring &amp; re-check triggers</h3>
+    <ul class="yes-go">
+      <li>Re-audit the split honesty if Precision@50 on a fresh month drops meaningfully below ~0.7.</li>
+      <li>Recompute normalization bounds and thresholds if the client mix changes substantially.</li>
+      <li>Treat all Precision@K numbers as stale if the ~23.7% base rate shifts noticeably (e.g., after a known algorithm update).</li>
+      <li>Roll the feature window forward before each new ranking cycle &mdash; a stale window silently breaks the temporal-split design.</li>
+    </ul>
+  </section>
+
+  <section id="reproducibility">
+    <h2><span class="num">07</span> Reproducibility</h2>
+    <p>Every number and chart in this report is generated by notebooks in the linked repository, in order:</p>
+    <ul>
+      <li><code>work/notebooks/w01_research_question.ipynb</code> &mdash; framing and decision context</li>
+      <li><code>work/notebooks/w02_ml_task_framing.ipynb</code> &mdash; task type, target, and success metric</li>
+      <li><code>work/notebooks/w03_data_contract.ipynb</code> &amp; <code>w03_feature_leakage_check.ipynb</code> &mdash; data contract and first leakage hunt</li>
+      <li><code>work/notebooks/w04_baseline_score.ipynb</code> &amp; <code>w04_signal_audit.ipynb</code> &mdash; the rule baseline and signal checks</li>
+      <li><code>work/notebooks/w05_model.ipynb</code> &mdash; the four trained models vs. baseline</li>
+      <li><code>work/notebooks/w06_validation_audit.ipynb</code> &mdash; the honest grouped-split re-run and leakage re-audit that this report's headline numbers come from</li>
+      <li><code>work/notebooks/w07_action_playbook.ipynb</code> &mdash; the ranked action playbook this report's recommendations section is built on</li>
+      <li><code>work/notebooks/capstone.ipynb</code> &mdash; the single notebook that regenerates everything above end to end and exports every table and chart this page embeds</li>
+    </ul>
+    <p>All random seeds are fixed (<code>random_state=42</code>) across every model and split. To rerun from a fresh clone:</p>
+    <pre><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+jupyter nbconvert --to notebook --execute --inplace work/notebooks/capstone.ipynb</code></pre>
+    <p>Metrics JSON files backing every number in this report are committed under <code>work/outputs/</code>; figures are committed under <code>work/figures/</code>. The full ranked CSV queue is intentionally excluded from version control by the repository's leak-guard and regenerates on each notebook run.</p>
+  </section>
+
+</div>
+</main>
+
+<footer id="acknowledgments">
+  <div class="wrap">
+    <h2 style="font-family: var(--serif); font-size: 22px; margin-bottom: 6px;">Acknowledgments &amp; data credit</h2>
+    <div class="credit-box">
+      Built on the <strong>FlyRank ML Internship dataset</strong> &mdash; a pseudonymized, public-safe release of real search-performance warehouse data.
+      Learn more at <a href="https://flyrank.ai" target="_blank" rel="noopener">flyrank.ai</a>.
+    </div>
+    <p style="margin-top: 20px;">This report follows an observed / measured / directional / decision-support claim standard throughout &mdash; no causal language is used without an experimental design to support it.</p>
+    <div class="back-top"><a href="#top">&uarr; Back to top</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
