@@ -1,0 +1,31 @@
+{
+  "n_pages": 817,
+  "n_clients": 5,
+  "base_rate": 0.23745410036719705,
+  "ranking_method": "rule_baseline (chosen over ML models per Week-6 honest-split audit)",
+  "ranking_formula": "0.6 * normalize(-impression_trend_slope) + 0.4 * normalize(days_with_zero_impressions)",
+  "queue_export_order": "review_order (action_priority_rank first, raw score breaks ties within tier)",
+  "precision_at_20_raw_score_order": 0.85,
+  "precision_at_50_raw_score_order": 0.92,
+  "baseline_p50_grouped_split_w06": 0.92,
+  "best_ml_p50_grouped_split_w06": 0.9,
+  "action_distribution": {
+    "watchlist": 514,
+    "no_action": 288,
+    "proactive_refresh_standard": 10,
+    "proactive_refresh_priority": 3,
+    "monitor_only": 2
+  },
+  "reason_code_distribution": {
+    "mild_decline_trend": 514,
+    "stable_or_growing": 288,
+    "early_visibility_gaps": 10,
+    "sliding_with_gaps_high_value": 3,
+    "sliding_but_low_traffic": 2
+  },
+  "thresholds": {
+    "RISK_HIGH": 0.5,
+    "RISK_MED": 0.3,
+    "MIN_IMPRESSIONS_FOR_PRIORITY": 100
+  }
+}
